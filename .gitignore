@@ -1,0 +1,13 @@
+# Compilados de Maven
+target/
+
+# Archivos de editores
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Logs
+*.log
