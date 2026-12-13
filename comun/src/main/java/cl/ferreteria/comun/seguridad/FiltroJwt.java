@@ -91,6 +91,11 @@ public class FiltroJwt extends OncePerRequestFilter {
                     null,
                     List.of(new SimpleGrantedAuthority(Roles.autoridad(rol))));
 
+            // El id del usuario queda guardado aparte, para los servicios que
+            // necesitan enlazar un registro con su dueno (por ejemplo, una
+            // boleta con el usuario que la compro).
+            autenticacion.setDetails(jwtService.obtenerUsuarioId(token));
+
             SecurityContextHolder.getContext().setAuthentication(autenticacion);
 
         } catch (Exception e) {

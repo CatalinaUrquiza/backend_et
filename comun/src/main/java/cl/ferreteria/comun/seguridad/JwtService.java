@@ -39,6 +39,19 @@ public class JwtService {
     /** Nombre del campo donde viaja el rol del usuario. */
     private static final String CAMPO_ROL = "rol";
 
+    /**
+     * Id del usuario en la base.
+     *
+     * Va dentro del token para que los otros servicios sepan QUIEN compro sin
+     * tener que preguntarle a auth-service en cada peticion. Asi order-service
+     * puede enlazar la boleta con su usuario (la relacion USUARIO -> BOLETA
+     * del modelo) usando solo el token.
+     *
+     * Las cuentas de sistema, como la que usa order-service para hablar con
+     * catalog-service, no tienen id: ahi el campo simplemente no viaja.
+     */
+    private static final String CAMPO_ID = "uid";
+
     private static final String TIPO_ACCESO = "acceso";
     private static final String TIPO_REFRESCO = "refresco";
 
@@ -67,22 +80,39 @@ public class JwtService {
     }
 
     /** Token corto que el frontend manda en cada peticion. */
+    public String generarAcceso(String correo, String rol, Long usuarioId) {
+        return generar(correo, rol, usuarioId, TIPO_ACCESO, minutosAcceso * 60);
+    }
+
+    /** Igual que el anterior, para cuentas de sistema que no tienen id. */
     public String generarAcceso(String correo, String rol) {
-        return generar(correo, rol, TIPO_ACCESO, minutosAcceso * 60);
+        return generarAcceso(correo, rol, null);
     }
 
     /** Token largo que solo sirve para pedir un token de acceso nuevo. */
+    public String generarRefresco(String correo, String rol, Long usuarioId) {
+        return generar(correo, rol, usuarioId, TIPO_REFRESCO, diasRefresco * 24 * 60 * 60);
+    }
+
     public String generarRefresco(String correo, String rol) {
-        return generar(correo, rol, TIPO_REFRESCO, diasRefresco * 24 * 60 * 60);
+        return generarRefresco(correo, rol, null);
     }
 
     /** Arma el token y lo firma con la clave secreta. */
-    private String generar(String correo, String rol, String tipo, long segundosDuracion) {
+    private String generar(String correo, String rol, Long usuarioId,
+                           String tipo, long segundosDuracion) {
         Instant ahora = Instant.now();
-        return Jwts.builder()
+
+        var constructor = Jwts.builder()
                 .subject(correo)
                 .claim(CAMPO_ROL, rol)
-                .claim(CAMPO_TIPO, tipo)
+                .claim(CAMPO_TIPO, tipo);
+
+        if (usuarioId != null) {
+            constructor.claim(CAMPO_ID, usuarioId);
+        }
+
+        return constructor
                 .issuedAt(Date.from(ahora))
                 .expiration(Date.from(ahora.plusSeconds(segundosDuracion)))
                 .signWith(clave)
@@ -119,6 +149,15 @@ public class JwtService {
     /** Rol guardado dentro del token (ADMIN, VENDEDOR o CLIENTE). */
     public String obtenerRol(String token) {
         return leerContenido(token).get(CAMPO_ROL, String.class);
+    }
+
+    /**
+     * Id del usuario guardado en el token, o null si no trae ninguno
+     * (cuentas de sistema, o tokens emitidos antes de agregar este campo).
+     */
+    public Long obtenerUsuarioId(String token) {
+        Number id = leerContenido(token).get(CAMPO_ID, Number.class);
+        return id == null ? null : id.longValue();
     }
 
     /** true si el token es de acceso (el que sirve para entrar a los endpoints). */

@@ -153,8 +153,10 @@ public class ServicioAutenticacion {
 
     /** Arma los dos tokens para un usuario ya verificado. */
     private RespuestaAutenticacion emitirTokens(Usuario usuario) {
-        String acceso = jwtService.generarAcceso(usuario.getCorreo(), usuario.getRol());
-        String refresco = jwtService.generarRefresco(usuario.getCorreo(), usuario.getRol());
+        String acceso = jwtService.generarAcceso(
+                usuario.getCorreo(), usuario.getRol(), usuario.getId());
+        String refresco = jwtService.generarRefresco(
+                usuario.getCorreo(), usuario.getRol(), usuario.getId());
 
         return RespuestaAutenticacion.de(acceso, refresco,
                 jwtService.segundosDeAcceso(), UsuarioRespuesta.de(usuario));
