@@ -62,15 +62,18 @@ public class SeguridadBase {
 
     private final String[] rutasPublicas;
     private final String[] rutasPublicasGet;
+    private final String[] rutasPublicasPost;
     private final List<String> origenesPermitidos;
 
     public SeguridadBase(
             @Value("${seguridad.rutas-publicas:}") String[] rutasPublicas,
             @Value("${seguridad.rutas-publicas-get:}") String[] rutasPublicasGet,
+            @Value("${seguridad.rutas-publicas-post:}") String[] rutasPublicasPost,
             @Value("${cors.origenes:http://localhost:5173,http://localhost:5174}") String[] origenes) {
 
         this.rutasPublicas = limpiar(rutasPublicas);
         this.rutasPublicasGet = limpiar(rutasPublicasGet);
+        this.rutasPublicasPost = limpiar(rutasPublicasPost);
         this.origenesPermitidos = Arrays.asList(limpiar(origenes));
     }
 
@@ -112,6 +115,9 @@ public class SeguridadBase {
                 }
                 if (rutasPublicasGet.length > 0) {
                     rutas.requestMatchers(org.springframework.http.HttpMethod.GET, rutasPublicasGet).permitAll();
+                }
+                if (rutasPublicasPost.length > 0) {
+                    rutas.requestMatchers(org.springframework.http.HttpMethod.POST, rutasPublicasPost).permitAll();
                 }
 
                 // Todo lo demas exige token valido.
