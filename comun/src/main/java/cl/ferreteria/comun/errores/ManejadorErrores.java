@@ -11,6 +11,8 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -69,6 +71,39 @@ public class ManejadorErrores {
     public ResponseEntity<RespuestaError> sinPermiso(HttpServletRequest peticion) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
                 RespuestaError.de(403, "No tiene permiso para esta operacion",
+                        peticion.getRequestURI()));
+    }
+
+    /**
+     * El cuerpo de la peticion no se pudo leer: JSON mal escrito, una fecha
+     * con formato raro o un campo con el tipo equivocado.
+     *
+     * Esto es culpa de quien llama, no del servidor, asi que es 400 y no 500.
+     * No se devuelve el detalle tecnico del error a proposito: ese mensaje
+     * cuenta como se llaman las clases de Java por dentro.
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<RespuestaError> cuerpoIlegible(HttpServletRequest peticion) {
+        return ResponseEntity.badRequest().body(
+                RespuestaError.de(400,
+                        "El cuerpo de la petición no se pudo leer. "
+                        + "Revise que sea un JSON válido y codificado en UTF-8.",
+                        peticion.getRequestURI()));
+    }
+
+    /**
+     * Un dato de la URL no es del tipo esperado: por ejemplo /usuarios/abc
+     * cuando el id tiene que ser un numero.
+     *
+     * Tambien es culpa de quien llama, asi que corresponde 400.
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<RespuestaError> tipoEquivocado(
+            MethodArgumentTypeMismatchException ex, HttpServletRequest peticion) {
+
+        return ResponseEntity.badRequest().body(
+                RespuestaError.de(400,
+                        "El valor '" + ex.getValue() + "' no sirve para " + ex.getName(),
                         peticion.getRequestURI()));
     }
 
