@@ -120,6 +120,30 @@ Maven no lo encuentra si no se instaló antes en el repositorio local:
 Si lo omites, al arrancar cualquier servicio aparece el error
 `cl.ferreteria:comun:jar:1.0.0 was not found`.
 
+### Opción rápida en Windows: `iniciar`
+
+Para iniciar el frontend y los cuatro servicios desde un solo comando, ubica
+las carpetas `backend_et` y `frontend_et` dentro de la misma carpeta. Inicia
+MySQL desde Laragon y asegúrate de que exista la base `ferreteria_maestros`.
+La primera vez, instala las dependencias del frontend desde `frontend_et`:
+
+```powershell
+npm install
+```
+
+Después, desde la raíz de `backend_et`, ejecuta:
+
+```powershell
+.\iniciar.bat
+```
+
+El lanzador instala los módulos Maven, inicia primero `auth-service` y
+`catalog-service`, espera a que estén disponibles y luego inicia los otros
+servicios y el frontend. Abre la pantalla de inicio de sesión en el navegador.
+Cada servicio queda en una ventana separada para que puedas revisar sus
+mensajes y errores. Laragon/MySQL debe iniciarse manualmente antes de ejecutar
+el comando.
+
 ### 4. Arrancar los servicios
 
 Cada servicio es una aplicación independiente y necesita su propia terminal:
