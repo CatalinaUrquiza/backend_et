@@ -17,7 +17,7 @@ foreach ($commandName in @('java', 'npm')) {
     }
 }
 
-$javaVersionOutput = & java -version 2>&1 | Out-String
+$javaVersionOutput = (& $env:ComSpec /d /c 'java -version 2>&1') -join [Environment]::NewLine
 if ($LASTEXITCODE -ne 0 -or $javaVersionOutput -notmatch 'version "(?:1\.)?(\d+)') {
     throw 'No se pudo determinar la versión de Java instalada.'
 }
